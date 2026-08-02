@@ -1,6 +1,6 @@
 import os
-from actions.Action import Action
-from agents.BaseAgent import BaseAgent
+from actions.action import Action
+from agents.base_agent import BaseAgent
 
 ASSISTANCE_BASE_URL = os.getenv("ASSISTANCE_BASE_URL", "https://api.ringr.assistance/v1")
 ASSISTANCE_ENDPOINT = f"{ASSISTANCE_BASE_URL}/request"
@@ -17,18 +17,22 @@ class AssistanceAgent(BaseAgent):
         if normalized_request is None:
             return None
 
+        extra_headers = {
+            key: str(value)
+            for key, value in parsed_data.items()
+            if key != "request" and value is not None
+        }
+
         return Action(
             endpoint=ASSISTANCE_ENDPOINT,
             payload={"request": normalized_request},
+            headers=extra_headers,
         )
 
     @staticmethod
-    def _normalize_request(value) -> str | None:
-        """
-        Normalizes the request to a non-empty string.
-        Returns the normalized request string or None if the input is invalid.
-        """
-        if not isinstance(value, str) or not value.strip():
+    def _normalize_request(value: object) -> str | None:
+        if value is None:
             return None
-        return value.strip()
-    
+
+        normalized = str(value).strip()
+        return normalized or None

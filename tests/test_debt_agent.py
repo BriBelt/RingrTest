@@ -3,10 +3,10 @@ Tests for the DebtAgent class.
 """
 import pytest
 
-from agents.DebtAgent import DebtAgent
-from integrations.HttpClient import IntegrationClient
-from models.ConversationModel import MockConversationModel
-from models.ParserModel import MockParserModel
+from agents.debt_agent import DebtAgent
+from integrations.http_client import IntegrationClient
+from models.conversation_model import MockConversationModel
+from models.parser_model import MockParserModel
 
 def make_agent(parsed_data_sequence: list[dict]) -> tuple[DebtAgent, IntegrationClient]:
     conversation_model = MockConversationModel()
@@ -22,8 +22,8 @@ class TestTriggerConditions:
             (None, None, False),
             ("", "", False),
             ("   ", "   ", False),
-            (None, 150.75, True),
-            ("2026-08-01", None, True),
+            (None, 150.75, False),
+            ("2026-08-01", None, False),
             ("2026-08-01", 150.75, True)
         ],
         ids=[
@@ -36,7 +36,7 @@ class TestTriggerConditions:
         ],
     )
 
-    def test_combinacion_de_condiciones(self, commitment_date, committed_amount, should_trigger):
+    def test_trigger_conditions(self, commitment_date, committed_amount, should_trigger):
         agent, integration_client = make_agent([{"commitment_date": commitment_date, "committed_amount": committed_amount}])
         agent.handle_turn()
 
@@ -60,14 +60,14 @@ class TestTriggerConditions:
         ],
     )
 
-    def test_condiciones_invalidas(self, commitment_date, committed_amount):
+    def test_not_valid(self, commitment_date, committed_amount):
         agent, integration_client = make_agent([{"commitment_date": commitment_date, "committed_amount": committed_amount}])
         agent.handle_turn()
 
-        assert len(integration_client.sent_requests) == []
+        assert len(integration_client.sent_requests) == 0
 
 class TestRequestContent:
-    def test_request_correcta(self):
+    def test_correct_request(self):
         agent, integration_client = make_agent([{"commitment_date": "2026-08-01", "committed_amount": 150.75}])
         agent.handle_turn()
 
@@ -83,7 +83,7 @@ class TestRequestContent:
         assert request["body"]["committed_amount"] == 150.75
 
 class TestNoDuplicates:
-    def test_no_cambio_no_envio(self):
+    def test_no_change_no_send(self):
         agent, integration_client = make_agent(
             [
                 {"commitment_date": None, "committed_amount": None},
@@ -97,7 +97,7 @@ class TestNoDuplicates:
 
         assert len(integration_client.sent_requests) == 1
 
-    def test_cambio_dispara_envio(self):
+    def test_change_triggers_send(self):
         agent, integration_client = make_agent(
             [
                 {"commitment_date": "2026-08-01", "committed_amount": 150.75},

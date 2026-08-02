@@ -14,8 +14,8 @@ class Action:
     """
 
     endpoint: str
-    # Purposelly using field(default_factory=dict) to avoid mutable default argument issues.
     payload: dict = field(default_factory=dict)
+    headers: dict[str, str] = field(default_factory=dict)
 
     def dedup_key(self) -> tuple:
         """

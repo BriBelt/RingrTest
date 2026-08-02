@@ -1,8 +1,8 @@
-from agents.AssistanceAgent import AssistanceAgent
-from agents.DebtAgent import DebtAgent
-from integrations.HttpClient import IntegrationClient
-from models.ConversationModel import MockConversationModel
-from models.ParserModel import MockParserModel
+from agents.assistance_agent import AssistanceAgent
+from agents.debt_agent import DebtAgent
+from integrations.http_client import IntegrationClient
+from models.conversation_model import MockConversationModel
+from models.parser_model import MockParserModel
 
 def run_debt_agent() -> None:
     """

@@ -8,9 +8,9 @@ for their custom use (_decide_action).
 
 from abc import ABC, abstractmethod
 
-from actions.Action import Action
-from models.ConversationModel import ConversationModel
-from models.ParserModel import ParserModel
+from actions.action import Action
+from models.conversation_model import ConversationModel
+from models.parser_model import ParserModel
 
 class BaseAgent(ABC):
     """
