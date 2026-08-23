@@ -20,7 +20,8 @@ class AssistanceAgent(BaseAgent):
         extra_headers = {
             key: str(value)
             for key, value in parsed_data.items()
-            if key != "request" and value is not None
+            if value is not None
+            #if key != "request" and value is not None
         }
 
         return Action(

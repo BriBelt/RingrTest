@@ -59,6 +59,7 @@ class TestRequestContent:
         assert request["method"] == "POST"
         assert request["url"] == "https://api.ringr.assistance/v1/request"
         assert request["headers"]["Authorization"] == "Bearer ringr_test_token_9f3a2c1d"
+        assert request["headers"]["request"] == "Necesito asistencia con mi factura."
         assert request["body"]["request"] == "Necesito asistencia con mi factura."
 
     def test_includes_extra_headers_from_parser(self):
@@ -77,6 +78,7 @@ class TestRequestContent:
         request = integration_client.sent_requests[0]
 
         assert request["headers"]["Authorization"] == "Bearer ringr_test_token_9f3a2c1d"
+        assert request["headers"]["request"] == "Necesito asistencia con mi factura."
         assert request["headers"]["X-Trace-Id"] == "trace-123"
         assert request["headers"]["X-Channel"] == "whatsapp"
         assert request["body"] == {"request": "Necesito asistencia con mi factura."}
